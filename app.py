@@ -117,4 +117,4 @@ def get_nws_forecast(lat: float, lon: float) -> str:
     return nws_forecast.get_nws_forecast(lat, lon)
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http", host="0.0.0.0", port=8000)
+    mcp.run(transport="streamable-http", host="0.0.0.0", port=8000, stateless_http=True)
