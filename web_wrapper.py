@@ -6,6 +6,13 @@ import os
 
 from goggles import GogglesApi
 
+# Prefer markdown natively: sites behind Cloudflare (with Markdown for Agents
+# enabled) will serve text/markdown directly when this header is present.
+# Servers that don't support it ignore the header and reply with their normal
+# content type (typically text/html), which we then convert locally.
+# https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/
+ACCEPT_HEADER = 'text/markdown;q=0.9, text/html;q=0.8, */*;q=0.7'
+
 class WebWrapper:
     def __init__(self, goggles: GogglesApi):
         self.goggles = goggles
@@ -66,11 +73,17 @@ class WebWrapper:
                     # Cache expired, remove it
                     del self._web_cache[url]
 
-            response = requests.get(url, timeout=5)
+            response = requests.get(url, headers={'Accept': ACCEPT_HEADER}, timeout=5)
             content = response.content
             code = response.status_code
             if not response.ok: return code, response.text, description, links
-            if response.headers['Content-Type'].startswith('text/html'):
+            content_type = response.headers.get('Content-Type', '').lower()
+            if content_type.startswith('text/markdown'):
+                # Server converted the page to markdown itself (e.g. Cloudflare's
+                # "Markdown for Agents"); use it as-is instead of converting locally.
+                markdown = response.text
+                text = '\n'.join([line.strip() for line in markdown.split('\n') if line.strip()])
+            elif content_type.startswith('text/html'):
                 # website, use beautifulsoup to get the text
                 
                 #turn content into a string from bytes

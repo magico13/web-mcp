@@ -62,8 +62,10 @@ def open_url(url: str, page: int = 1, page_size: int = 25000) -> dict:
     """
     try:
         code, full_content, description = web_wrapper.get_markdown_for_url(url)
-        
-        # Apply pagination
+
+        # Apply pagination (pages are 1-based; clamp invalid values)
+        page = max(1, page)
+        page_size = max(1, page_size)
         total_length = len(full_content)
         total_pages = (total_length + page_size - 1) // page_size  # Calculate total pages
         start_offset = (page - 1) * page_size
