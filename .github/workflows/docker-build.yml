@@ -28,6 +28,9 @@ jobs:
     - name: Compile check
       run: python -m compileall -q app.py duckduckgo_search.py goggles.py web_wrapper.py nws_forecast.py
 
+    - name: Run tests
+      run: python -m pytest tests/ -q
+
   docker:
     needs: compile-check
     # Only build/push on pushes to main or manual dispatch, not on pull requests

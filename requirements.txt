@@ -8,3 +8,6 @@ markdownify
 
 # Type hints support (if needed for older Python versions)
 typing-extensions
+
+# Development dependencies
+pytest>=8.0.0
